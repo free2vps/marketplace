@@ -49,3 +49,10 @@ test('Xendit memerlukan token benar', () => {
   assert.equal(xendit.verifyCallback(new Headers({ 'x-callback-token': 'dummy-token' })), true);
   assert.equal(xendit.verifyCallback(new Headers({ 'x-callback-token': 'salah' })), false);
 });
+
+test('login mengarahkan admin dan toko sesuai hasil pemeriksaan peran', async () => {
+  const { loginDestination } = await import('../lib/loginRedirect.js');
+  assert.equal(await loginDestination({ rpc: async name => { assert.equal(name, 'is_admin'); return { data: true, error: null }; } }), '/admin');
+  assert.equal(await loginDestination({ rpc: async () => ({ data: false, error: null }) }), '/dashboard-toko');
+  await assert.rejects(() => loginDestination({ rpc: async () => ({ data: null, error: new Error('gagal') }) }), /gagal/);
+});

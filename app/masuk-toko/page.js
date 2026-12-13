@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
+import { loginDestination } from '../../lib/loginRedirect';
 import SiteHeader from '../components/SiteHeader';
 
 export default function MasukTokoPage() {
@@ -27,8 +28,14 @@ export default function MasukTokoPage() {
       return;
     }
 
-    setLoading(false);
-    router.push('/dashboard-toko');
+    try {
+      const destination = await loginDestination(supabase);
+      router.push(destination);
+    } catch {
+      setError('Berhasil masuk, tetapi peran akun tidak dapat diperiksa. Coba buka panel admin atau dashboard toko secara langsung.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -78,6 +85,9 @@ export default function MasukTokoPage() {
             </form>
 
             <p className="muted" style={{ marginTop: 20 }}>
+              Sudah masuk? <a href="/admin">Panel admin</a> · <a href="/dashboard-toko">Dashboard toko</a>
+            </p>
+            <p className="muted">
               Belum punya akun? <a href="/daftar-toko">Daftarkan toko</a>
             </p>
           </div>

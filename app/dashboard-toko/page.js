@@ -225,7 +225,9 @@ export default function DashboardTokoPage() {
             </section>
           </>
         ) : (
-          <div className="empty">Profil toko tidak ditemukan.</div>
+          <div className="empty">
+            Profil toko tidak ditemukan. Jika Anda masuk sebagai admin, buka <a href="/admin">panel admin</a>.
+          </div>
         )}
       </main>
     </>

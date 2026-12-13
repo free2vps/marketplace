@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { rupiah, productImage, activePromo, discountPercent } from '../../lib/media';
 import StoreAvatar from './StoreAvatar';
 import VerifiedBadge from './VerifiedBadge';
+import ProductThumbnail from './ProductThumbnail';
 
 export default function ProductCard({ product: p, href, showStore = true }) {
   const promo = activePromo(p);
@@ -13,7 +14,7 @@ export default function ProductCard({ product: p, href, showStore = true }) {
     <>
       <div className="pcard-photo">
         {img ? (
-          <img src={img} alt={p.name} loading="lazy" />
+          <ProductThumbnail thumbnail={img} original={productImage(p.image_path)} name={p.name} />
         ) : (
           <span className="pcard-empty">Belum ada foto</span>
         )}
