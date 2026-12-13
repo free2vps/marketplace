@@ -44,3 +44,7 @@ diverifikasi: hasil pembuatan branch mengembalikan referensi proyek induk dan
 sampai lingkungan terpisah jelas. Konektor tidak menyediakan ekspor backup atau
 akses PostgreSQL langsung; backup/restore belum diuji. Akses Vercel ke proyek
 marketplace ditolak, sehingga preview dan monitoring belum diverifikasi.
+
+### Perbaikan akses foto produk dan banner
+
+Migrasi `013_perbaiki_folder_storage.sql` memperbaiki referensi nama objek pada kebijakan unggah dan hapus bucket produk serta banner; RLS tetap aktif. Migrasi telah diterapkan pada database e-Beez yang terhubung, yang belum terbukti terisolasi dari produksi. Uji SQL dalam transaksi yang dibatalkan membuktikan pemilik dapat memasukkan metadata objek di folder toko sendiri dan tidak dapat memasukkan ke folder toko lain untuk kedua bucket. Ini bukan uji unggah file melalui Storage API atau browser. Uji penghapusan langsung melalui SQL ditolak oleh proteksi Supabase, sehingga hapus melalui Storage API masih perlu diuji. `tests/storage-rls-dummy.sql` memuat uji insert untuk database dummy.

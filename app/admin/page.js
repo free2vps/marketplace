@@ -15,6 +15,11 @@ const TABS = [
 ];
 const dateTime = (iso) => new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const dateOnly = (iso) => new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+const BANK_FIELDS = [
+  ['payment.bank_name', 'Nama bank / e-wallet'],
+  ['payment.account_number', 'Nomor rekening'],
+  ['payment.account_holder', 'Nama pemilik rekening'],
+];
 const BANNER_STATUS = { pending_review: 'Menunggu', approved: 'Disetujui', rejected: 'Ditolak', paused: 'Dijeda', expired: 'Selesai' };
 
 export default function AdminPage() {
@@ -55,6 +60,7 @@ export default function AdminPage() {
     setStores(st.data || []);
     setBanners(bn.data || []);
     setSettings(se.data || []);
+    if (se.error) setMessage(`Pengaturan tidak dapat dimuat: ${se.error.message}`);
   }, []);
 
   useEffect(() => {
@@ -82,6 +88,7 @@ export default function AdminPage() {
     setBusy(false);
     if (error) setMessage(error.message);
     await loadAll();
+    return !error;
   }
 
   async function viewProof(path) {
@@ -106,7 +113,11 @@ export default function AdminPage() {
         return;
       }
     }
-    await run(() => supabase.from('platform_settings').update({ value, updated_at: new Date().toISOString() }).eq('key', row.key));
+    const saved = await run(async () => {
+      const result = await supabase.from('platform_settings').update({ value, updated_at: new Date().toISOString() }).eq('key', row.key).select('key').maybeSingle();
+      return result.error || result.data ? result : { error: { message: 'Pengaturan tidak tersimpan. Periksa hak akses admin.' } };
+    });
+    if (!saved) return;
     clearSettingsCache();
     setDrafts((d) => {
       const n = { ...d };
@@ -307,8 +318,28 @@ export default function AdminPage() {
         )}
 
         {tab === 'pengaturan' && (
+          <>
+          <section className="panel" aria-labelledby="rekening-title">
+            <h2 id="rekening-title">Rekening pembayaran Premium dan banner</h2>
+            <p className="muted small">Informasi ini ditampilkan kepada pemilik toko. Untuk pengujian, gunakan data dummy dan jangan melakukan transfer sungguhan.</p>
+            {BANK_FIELDS.map(([key, label]) => {
+              const row = settings.find((item) => item.key === key);
+              if (!row) return <p key={key} className="alert alert-warn">{label}: pengaturan tidak tersedia.</p>;
+              return (
+                <div className="field" key={key}>
+                  <label htmlFor={key}>{label}</label>
+                  <div className="setting-edit">
+                    <input id={key} value={drafts[key] ?? String(row.value ?? '')} onChange={(e) => setDrafts((d) => ({ ...d, [key]: e.target.value }))} />
+                    <button className="btn btn-navy btn-sm" disabled={busy || drafts[key] === undefined} onClick={() => saveSetting(row)}>Simpan</button>
+                  </div>
+                </div>
+              );
+            })}
+          </section>
+          <h2>Pengaturan lainnya</h2>
+          <p className="muted small">Jangan aktifkan pesanan web, pembayaran online, komisi, saldo, atau kurir sebelum pengujian dan persetujuan peluncuran selesai.</p>
           <ul className="product-list">
-            {settings.map((row) => (
+            {settings.filter((row) => !BANK_FIELDS.some(([key]) => key === row.key)).map((row) => (
               <li key={row.key} className="product-row">
                 <div>
                   <strong>{row.key}</strong>
@@ -331,6 +362,7 @@ export default function AdminPage() {
               </li>
             ))}
           </ul>
+          </>
         )}
       </main>
     </>
