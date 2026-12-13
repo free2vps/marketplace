@@ -19,6 +19,7 @@ const dateId = (iso) =>
   new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 
 export default async function ProdukPage({ params }) {
+  params = await params;
   const { data: p } = await supabase
     .from('products')
     .select(

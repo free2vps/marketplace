@@ -12,6 +12,8 @@ import TrackVisit from '../../components/TrackVisit';
 export const revalidate = 0;
 
 export default async function TokoPage({ params, searchParams }) {
+  params = await params;
+  searchParams = await searchParams;
   const { data: store } = await supabase
     .from('stores')
     .select(
