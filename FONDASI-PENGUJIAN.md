@@ -12,6 +12,8 @@
 - Pengajuan dan persetujuan Premium, larangan persetujuan oleh non-admin, dan
   penolakan persetujuan ulang lulus uji SQL rollback (`tests/premium-dummy.sql`).
   Simulasi identitas JWT bukan tes login Auth atau upload bukti.
+- Pemesanan banner, pembuatan tagihan dan persetujuan admin lulus uji SQL
+  dalam transaksi rollback; file gambar dan bukti tidak diuji.
 - Pemesanan web, QRIS, wallet, kurir dan komisi masih nonaktif saat diperiksa.
 - Trigger `orders_on_status_change` di database memanggil `settle_order` ketika
   pesanan selesai dan fitur wallet aktif. Keberadaan trigger tidak membuktikan
