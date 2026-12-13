@@ -26,6 +26,7 @@ function buildHref({ q, kategori, tab, n }) {
 }
 
 export default async function HomePage({ searchParams }) {
+  searchParams = await searchParams;
   const q = String(searchParams?.q || '').trim().slice(0, 60);
   const kategori = String(searchParams?.kategori || '');
   const tab = TABS.some((t) => t.key === searchParams?.tab) ? searchParams.tab : 'terlaris';
