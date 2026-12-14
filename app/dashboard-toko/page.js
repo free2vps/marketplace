@@ -226,7 +226,7 @@ export default function DashboardTokoPage() {
           </>
         ) : (
           <div className="empty">
-            Profil toko tidak ditemukan. Jika Anda masuk sebagai admin, buka <a href="/admin">panel admin</a>.
+            Profil toko tidak ditemukan. <a href="/daftar-toko">Lengkapi pendaftaran toko</a> atau, jika Anda admin, buka <a href="/admin">panel admin</a>.
           </div>
         )}
       </main>

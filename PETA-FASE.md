@@ -36,7 +36,7 @@ Lakukan berurutan:
    ```
 3. Buka `/admin` > Pengaturan, lalu isi `payment.bank_name`, `payment.account_number`, `payment.account_holder`. **Selama kosong, Premium dan sewa banner terkunci.** Jangan pernah mengisinya dengan rekening contoh.
 4. Tetapkan harga: `plan.premium_price_month` (bawaan Rp25.000, rentang di dokumen Rp25.000-50.000). Harga banner ada di tabel `banner_slots` (Table Editor). **Angka bawaannya hanya contoh buatan saya**, sesuaikan.
-5. Pilih `store.auto_activate`: `true` = toko baru langsung tayang, `false` = menunggu persetujuanmu. **Konfirmasi email Supabase harus tetap MATI**: halaman pendaftaran toko membuat toko seketika setelah akun dibuat, jadi dengan konfirmasi email menyala pendaftaran gagal. Karena itu kendali utama terhadap toko palsu adalah `store.auto_activate = false` (kamu menyetujui tiap toko di `/admin` > Toko) dan tombol Tangguhkan.
+5. Pilih `store.auto_activate`: `true` = toko baru langsung tayang, `false` = menunggu persetujuanmu. **Pertahankan konfirmasi email aktif.** Pengguna mengonfirmasi email, masuk, lalu melengkapi kembali data toko. Proses email dan sesi harus diuji dengan browser serta Supabase yang benar sebelum produksi. Gunakan `store.auto_activate = false` jika toko harus mendapat persetujuan admin terlebih dahulu.
 6. Isi `CRON_SECRET` di Vercel (teks acak minimal 16 karakter), lalu Redeploy. Ini menjalankan perawatan harian (`vercel.json`): menurunkan Premium yang habis dan mengakhiri banner.
 7. Sebelum membuka untuk umum, jalankan `hapus_dummy.sql` untuk menghapus data contoh.
 
