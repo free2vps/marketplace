@@ -4,6 +4,7 @@ import SearchHeader from './components/SearchHeader';
 import ProductCard from './components/ProductCard';
 import StoreCard from './components/StoreCard';
 import BannerCarousel from './components/BannerCarousel';
+import { CATALOG_PAGE_SIZE, CATALOG_MAX_PAGE, catalogPage, catalogHref as buildHref } from '../lib/catalog';
 
 export const revalidate = 0; // selalu ambil data terbaru
 
@@ -13,25 +14,13 @@ const TABS = [
   { key: 'dicari', label: 'Paling dicari' },
   { key: 'diskon', label: 'Diskon' },
 ];
-const PAGE_SIZE = 30;
-
-function buildHref({ q, kategori, tab, n }) {
-  const params = new URLSearchParams();
-  if (q) params.set('q', q);
-  if (kategori) params.set('kategori', kategori);
-  if (tab && tab !== 'terlaris') params.set('tab', tab);
-  if (n && n !== PAGE_SIZE) params.set('n', String(n));
-  const qs = params.toString();
-  return qs ? `/?${qs}` : '/';
-}
-
 export default async function HomePage({ searchParams }) {
   searchParams = await searchParams;
   const q = String(searchParams?.q || '').trim().slice(0, 60);
   const kategori = String(searchParams?.kategori || '');
   const tab = TABS.some((t) => t.key === searchParams?.tab) ? searchParams.tab : 'terlaris';
-  const requested = Number(searchParams?.n);
-  const limit = Number.isFinite(requested) ? Math.max(PAGE_SIZE, Math.min(Math.floor(requested), 120)) : PAGE_SIZE;
+  const page = catalogPage(searchParams?.page);
+  const offset = (page - 1) * CATALOG_PAGE_SIZE;
 
   const [{ data: categories }, { data: popular }, { data: bannerRows }, { data: slotRows }, { data: topStores }] = await Promise.all([
     supabase.from('categories').select('id, name, slug').order('name'),
@@ -88,9 +77,10 @@ export default async function HomePage({ searchParams }) {
       .order('created_at', { ascending: false });
   }
 
-  const { data: rows, error } = await query.limit(limit + 1);
-  const hasMore = (rows?.length || 0) > limit;
-  const products = (rows || []).slice(0, limit);
+  // id membuat urutan deterministik ketika nilai pengurutan lain sama.
+  const { data: rows, error } = await query.order('id', { ascending: true }).range(offset, offset + CATALOG_PAGE_SIZE);
+  const hasMore = (rows?.length || 0) > CATALOG_PAGE_SIZE;
+  const products = (rows || []).slice(0, CATALOG_PAGE_SIZE);
 
   // Banner sewa yang sedang tayang (tabel hanya memberi banner yang disetujui dan dalam tanggalnya)
   const shuffle = (a) => [...a].sort(() => Math.random() - 0.5);
@@ -125,31 +115,40 @@ export default async function HomePage({ searchParams }) {
         </div>
       )}
 
-      <div className="cat-strip">
+      <nav className="cat-strip" aria-label="Kategori produk">
         <div className="chip-row">
-          <Link className={`chip${!activeCategory ? ' is-active' : ''}`} href={buildHref({ q, tab })}>
+          <Link className={`chip${!activeCategory ? ' is-active' : ''}`} href={buildHref({ q, tab })} aria-current={!activeCategory ? 'page' : undefined}>
             Semua
           </Link>
           {categories?.map((c) => (
             <Link
               key={c.id}
               className={`chip${activeCategory?.id === c.id ? ' is-active' : ''}`}
+              aria-current={activeCategory?.id === c.id ? 'page' : undefined}
               href={buildHref({ q, kategori: c.slug, tab })}
             >
               {c.name}
             </Link>
           ))}
         </div>
-      </div>
+      </nav>
 
-      <main className="container">
-        <h2>{q ? `Hasil untuk "${q}"` : 'Produk untukmu'}</h2>
+      <main className="container catalog">
+        <div className="catalog-heading">
+          <div>
+            <p className="catalog-eyebrow">TEMUKAN PRODUK LOKAL</p>
+            <h1>{q ? `Hasil untuk "${q}"` : 'Produk untukmu'}</h1>
+            <p className="catalog-intro">Jelajahi pilihan dari toko dan usaha lokal Taliwang.</p>
+          </div>
+          <Link href="/toko" className="catalog-stores-link">Jelajahi toko <span aria-hidden="true">→</span></Link>
+        </div>
 
         <nav className="tabs" aria-label="Urutan produk">
           {TABS.map((t) => (
             <Link
               key={t.key}
               className={`tab${tab === t.key ? ' is-active' : ''}`}
+              aria-current={tab === t.key ? 'page' : undefined}
               href={buildHref({ q, kategori, tab: t.key })}
             >
               {t.label}
@@ -163,9 +162,18 @@ export default async function HomePage({ searchParams }) {
 
         {!error && products.length === 0 && (
           <div className="empty">
-            {q || activeCategory || tab === 'diskon'
+            {page > 1
+              ? 'Tidak ada produk di halaman ini. Kembali ke halaman sebelumnya atau ubah filter.'
+              : q || activeCategory || tab === 'diskon'
               ? 'Belum ada produk yang cocok. Coba kata kunci, kategori, atau tab lain.'
               : 'Belum ada produk. Toko yang sudah aktif bisa menambahkan produk dari dashboard.'}
+          </div>
+        )}
+
+        {!error && (
+          <div className="catalog-results">
+            <p>{products.length > 0 ? `Menampilkan ${offset + 1}–${offset + products.length} produk` : 'Tidak ada produk di halaman ini'}</p>
+            {(q || activeCategory || tab !== 'terlaris') && <Link href="/">Hapus filter</Link>}
           </div>
         )}
 
@@ -177,15 +185,13 @@ export default async function HomePage({ searchParams }) {
           </div>
         )}
 
-        {hasMore && (
-          <div className="more-row">
-            <Link
-              className="btn btn-outline"
-              href={buildHref({ q, kategori, tab, n: limit + PAGE_SIZE })}
-            >
-              Muat lebih banyak produk
-            </Link>
-          </div>
+        {!error && (page > 1 || hasMore) && (
+          <nav className="catalog-pagination" aria-label="Halaman produk">
+            {page > 1 && <Link className="btn btn-outline" href={buildHref({ q, kategori, tab, page: page - 1 })}>← Sebelumnya</Link>}
+            <span>Halaman {page}</span>
+            {hasMore && page < CATALOG_MAX_PAGE && <Link className="btn btn-outline" href={buildHref({ q, kategori, tab, page: page + 1 })}>Berikutnya →</Link>}
+            {hasMore && page === CATALOG_MAX_PAGE && <span>Persempit pencarian untuk melihat produk lainnya.</span>}
+          </nav>
         )}
 
         {middleBanners.length > 0 && (

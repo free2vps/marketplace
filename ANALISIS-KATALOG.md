@@ -1,0 +1,7 @@
+# Adaptasi katalog e-Beez
+
+Peninjauan [thefrontkit/nextjs-ecommerce-starter](https://github.com/thefrontkit/nextjs-ecommerce-starter/tree/4184f429a88d77691963c20822a4c244d1a1aa3d): template MIT untuk tampilan, memakai data lokal, Next.js 16, React 19, Tailwind dan TypeScript; bukan backend multi-toko. Katalog e-Beez mengambil inspirasi dari struktur katalog, pemilihan kategori, urutan, penanda hasil dan navigasi halaman. Implementasi menggunakan komponen/CSS proyek ini, tanpa menyalin kode, foto, atau dependensi template.
+
+Halaman tetap membaca Supabase, mempertahankan prioritas Premium, urutan, kategori, pencarian, banner, kartu toko dan tautan produk. Navigasi menjadi 30 produk per halaman, dengan penanda halaman dan tautan sebelumnya/berikutnya; filter dipertahankan ketika berpindah dan kembali ke halaman pertama ketika diubah. Pengurutan menggunakan ID sebagai penentu akhir, tetapi pagination offset dapat bergeser jika produk atau nilai urut berubah di antara permintaan. Jumlah yang ditampilkan adalah rentang hasil yang dimuat, bukan total hasil database.
+
+Tidak ada perubahan checkout, pembayaran, database, atau saklar fitur. Unit test hanya memverifikasi helper URL dan halaman; build dengan kredensial dan font dummy bukan uji integrasi. Perlu uji browser pada HP dan desktop serta uji dengan database terisolasi berisi lebih dari 120 produk, pencarian, kategori, setiap urutan, halaman kosong, error dan prioritas Premium. Jangan memasukkan data uji massal ke database produksi untuk validasi ini.
