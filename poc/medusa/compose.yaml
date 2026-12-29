@@ -1,0 +1,39 @@
+# HANYA untuk komputer pengujian lokal. Jangan sambungkan ke Supabase e-Beez.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: medusa_poc
+      POSTGRES_PASSWORD: medusa_poc_only
+      POSTGRES_DB: medusa_poc
+    volumes:
+      - medusa_poc_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medusa_poc -d medusa_poc"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [poc]
+  medusa:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgres://medusa_poc:medusa_poc_only@db:5432/medusa_poc
+      STORE_CORS: http://localhost:19000
+      ADMIN_CORS: http://localhost:19000
+      AUTH_CORS: http://localhost:19000
+      JWT_SECRET: medusa-poc-jwt-not-for-production
+      COOKIE_SECRET: medusa-poc-cookie-not-for-production
+      API_KEY: medusa-poc-superadmin-not-for-production
+      VITE_BACKEND_URL: http://localhost:19000
+    ports:
+      - "127.0.0.1:19000:9000"
+    networks: [poc]
+volumes:
+  medusa_poc_data:
+networks:
+  poc:
+    internal: true
