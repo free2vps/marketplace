@@ -18,7 +18,7 @@ export default function KonfirmasiPage() {
     supabase.auth.getSession().then(({ data, error }) => {
       if (!active) return;
       setStatus(error ? 'error' : data.session ? 'session' : 'no-session');
-      if (!error && data.session) router.replace(requested === 'toko' ? '/daftar-toko' : '/');
+      if (!error && data.session) router.replace(requested === 'toko' ? '/daftar-toko' : '/akun');
     }).catch(() => { if (active) setStatus('error'); });
     return () => { active = false; };
   }, [router]);
@@ -27,12 +27,12 @@ export default function KonfirmasiPage() {
     <h1>Konfirmasi akun</h1>
     {status === 'loading' && <p>Memeriksa sesi...</p>}
     {status === 'session' && <>
-      <p>{isStore ? 'Akun sudah masuk. Silakan lengkapi data toko; data yang diisi sebelum konfirmasi belum tersimpan.' : 'Akun sudah masuk. Selamat datang di e-Beez.'}</p>
-      <Link className="btn btn-navy" href={isStore ? '/daftar-toko' : '/'}>{isStore ? 'Lengkapi profil toko' : 'Lihat katalog'}</Link>
+      <p>{isStore ? 'Akun sudah masuk. Silakan lengkapi data toko; isi data toko setelah konfirmasi.' : 'Akun sudah masuk. Selamat datang di e-Beez.'}</p>
+      <Link className="btn btn-navy" href={isStore ? '/daftar-toko' : '/akun'}>{isStore ? 'Lengkapi profil toko' : 'Buka akun'}</Link>
     </>}
     {(status === 'no-session' || status === 'error') && <>
-      <p>Sesi belum tersedia atau tautan sudah tidak berlaku. Jika email sudah dikonfirmasi, silakan masuk dengan email dan kata sandi. Jika belum, minta tautan baru melalui bantuan admin.</p>
-      <Link className="btn btn-navy" href={`/masuk-toko?tujuan=${kind}`}>Masuk{isStore ? ' dan lengkapi toko' : ''}</Link>
+      <p>Sesi belum tersedia atau tautan sudah tidak berlaku. Jika email sudah dikonfirmasi, silakan masuk dengan email dan kata sandi. Jika belum, minta tautan konfirmasi baru.</p>
+      <Link className="btn btn-navy" href={`/masuk-toko?tujuan=${kind}`}>Masuk{isStore ? ' dan lengkapi toko' : ''}</Link> <Link href="/kirim-ulang">Kirim ulang konfirmasi</Link>
     </>}
   </main></>;
 }

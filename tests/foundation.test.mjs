@@ -53,6 +53,11 @@ test('Xendit memerlukan token benar', () => {
 test('login mengarahkan admin dan toko sesuai hasil pemeriksaan peran', async () => {
   const { loginDestination } = await import('../lib/loginRedirect.js');
   assert.equal(await loginDestination({ rpc: async name => { assert.equal(name, 'is_admin'); return { data: true, error: null }; } }), '/admin');
-  assert.equal(await loginDestination({ rpc: async () => ({ data: false, error: null }) }), '/dashboard-toko');
+  const client = { rpc: async () => ({ data: false, error: null }), auth: { getUser: async () => ({ data: { user: { id: 'user' } } }) }, from: () => ({ select: () => ({ eq: () => ({ limit: async () => ({ data: [] }) }) }) }) };
+  assert.equal(await loginDestination(client), '/akun');
+  assert.equal(await loginDestination(client, 'toko'), '/daftar-toko');
+  assert.equal(await loginDestination(client, 'pembeli'), '/akun');
+  client.from = () => ({ select: () => ({ eq: () => ({ limit: async () => ({ data: [{ id: 'toko' }] }) }) }) });
+  assert.equal(await loginDestination(client), '/dashboard-toko');
   await assert.rejects(() => loginDestination({ rpc: async () => ({ data: null, error: new Error('gagal') }) }), /gagal/);
 });

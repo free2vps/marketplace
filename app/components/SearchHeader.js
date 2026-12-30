@@ -25,6 +25,7 @@ export default function SearchHeader({ q = '' }) {
         <nav className="nav">
           <Link className="nav-link" href="/toko">Toko</Link>
           <HeaderOrderLinks />
+          <Link className="nav-link" href="/akun">Akun</Link>
           <Link className="nav-link hide-sm" href="/masuk-toko">
             Masuk
           </Link>
