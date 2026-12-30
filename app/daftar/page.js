@@ -33,7 +33,7 @@ export default function DaftarPembeli() {
   }
   return <><SiteHeader /><main className="container-narrow">
     <h1>Daftar pembeli</h1>
-    <p>Buat akun untuk masuk ke e-Beez. Pemesanan melalui aplikasi belum dibuka; Anda masih bisa menghubungi toko melalui WhatsApp.</p>
+    <p>Buat akun terlebih dahulu. Setelah konfirmasi email dan masuk, Anda dapat mengisi nomor HP dan alamat utama di Akun saya. Pemesanan aplikasi belum dibuka; hubungi toko melalui WhatsApp.</p>
     <form onSubmit={submit}>
       <div className="field"><label htmlFor="name">Nama lengkap</label><input id="name" autoComplete="name" required maxLength={100} value={name} onChange={e => setName(e.target.value)} /></div>
       <div className="field"><label htmlFor="email">Email</label><input id="email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></div>
