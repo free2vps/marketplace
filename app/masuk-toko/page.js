@@ -91,6 +91,7 @@ export default function MasukTokoPage() {
             <p className="muted" style={{ marginTop: 20 }}>
               Sudah masuk? <a href="/admin">Panel admin</a> · <a href="/dashboard-toko">Dashboard toko</a>
             </p>
+            <p className="muted"><a href="/lupa-kata-sandi">Lupa kata sandi?</a></p>
             <p className="muted"><a href="/kirim-ulang">Kirim ulang email konfirmasi</a></p>
             <p className="muted">
               Belum punya akun? <a href="/daftar">Daftar pembeli</a> · <a href="/daftar-toko">Daftarkan toko</a>
