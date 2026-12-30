@@ -1,4 +1,4 @@
--- HANYA setelah diuji pada database terisolasi dan rencana backup disetujui.
+-- Diterapkan ke e-Beez atas persetujuan pengguna; lihat PROFIL-PEMBELI.md.
 -- Satu profil/alamat utama per pengguna. Belum terhubung ke pesanan.
 begin;
 create table public.buyer_profiles (
