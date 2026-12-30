@@ -39,10 +39,10 @@ export default function DaftarTokoPage() {
     setError(null);
     setNotice(null);
     try {
-      const result = await registerStore(supabase, form);
+      const result = await registerStore(supabase, form, window.location.origin);
       if (result === 'confirm-email') {
         setForm((prev) => ({ ...prev, password: '' }));
-        setNotice('Jika email ini dapat didaftarkan, periksa kotak masuk atau spam untuk tautan konfirmasi. Setelah dikonfirmasi, masuk dengan akun tersebut, lalu isi kembali data toko. Data toko belum disimpan.');
+        setNotice('Jika email ini dapat didaftarkan, periksa kotak masuk atau spam untuk tautan konfirmasi. Setelah dikonfirmasi, lengkapi kembali data toko. Jika diminta masuk, gunakan akun yang baru didaftarkan. Data toko belum disimpan.');
       } else {
         router.push('/dashboard-toko');
       }
@@ -71,7 +71,7 @@ export default function DaftarTokoPage() {
         <main className="auth-main">
           <div className="auth-card">
             <h1>Daftar toko</h1>
-            <p className="muted">{session ? 'Lengkapi data toko untuk akun yang sedang masuk.' : 'Buat akun dan isi data toko. Jika konfirmasi email diperlukan, masuk dan isi kembali data toko setelah konfirmasi.'}</p>
+            <p className="muted">{session ? 'Lengkapi data toko untuk akun yang sedang masuk.' : 'Buat akun dan isi data toko. Jika konfirmasi email diperlukan, lengkapi kembali data toko setelah konfirmasi.'}</p>
             {session && <p className="muted small">Masuk sebagai {session.user?.email || 'akun saat ini'}. <button type="button" className="btn btn-ghost btn-sm" onClick={signOut}>Keluar / ganti akun</button></p>}
             <form onSubmit={handleSubmit}>
               <div className="field">
@@ -112,7 +112,7 @@ export default function DaftarTokoPage() {
               {error && <div className="alert alert-error" role="alert">{error}</div>}
               {notice && <div className="alert alert-warn" role="status">{notice} <a href="/masuk-toko">Masuk</a></div>}
               <button className="btn btn-navy btn-block" type="submit" disabled={loading || checkingSession}>
-                {loading ? 'Memproses...' : 'Daftar toko'}
+                {loading ? 'Memproses...' : 'Simpan profil toko'}
               </button>
             </form>
             <p className="muted" style={{ marginTop: 20 }}>Sudah punya akun? <a href="/masuk-toko">Masuk</a></p>

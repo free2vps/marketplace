@@ -30,7 +30,7 @@ export default function DashboardTokoPage() {
       } = await supabase.auth.getUser();
 
       if (!user) {
-        router.push('/masuk-toko');
+        router.replace('/masuk-toko?tujuan=toko');
         return;
       }
 

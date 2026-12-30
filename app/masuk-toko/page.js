@@ -29,8 +29,9 @@ export default function MasukTokoPage() {
     }
 
     try {
+      const tujuan = new URLSearchParams(window.location.search).get('tujuan');
       const destination = await loginDestination(supabase);
-      router.push(destination);
+      router.push(destination === '/admin' ? destination : tujuan === 'toko' ? '/daftar-toko' : tujuan === 'pembeli' ? '/' : destination);
     } catch {
       setError('Berhasil masuk, tetapi peran akun tidak dapat diperiksa. Coba buka panel admin atau dashboard toko secara langsung.');
     } finally {
@@ -53,7 +54,7 @@ export default function MasukTokoPage() {
         <main className="auth-main">
           <div className="auth-card">
             <h1>Masuk</h1>
-            <p className="muted">Gunakan email dan kata sandi akun tokomu.</p>
+            <p className="muted">Gunakan email dan kata sandi akun Anda.</p>
 
             <form onSubmit={handleSubmit}>
               <div className="field">
@@ -88,7 +89,7 @@ export default function MasukTokoPage() {
               Sudah masuk? <a href="/admin">Panel admin</a> · <a href="/dashboard-toko">Dashboard toko</a>
             </p>
             <p className="muted">
-              Belum punya akun? <a href="/daftar-toko">Daftarkan toko</a>
+              Belum punya akun? <a href="/daftar">Daftar pembeli</a> · <a href="/daftar-toko">Daftarkan toko</a>
             </p>
           </div>
         </main>

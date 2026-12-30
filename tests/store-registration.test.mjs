@@ -42,3 +42,10 @@ test('signup dengan sesi langsung tetap membuat toko', async () => {
   assert.equal(await registerStore(client, form), 'created');
   assert.equal(inserted, 1);
 });
+
+test('pendaftaran toko mengarahkan konfirmasi ke halaman pelengkapan', async () => {
+  let options;
+  const client = { auth: { getSession: async () => ({ data: { session: null } }), signUp: async (args) => { options = args.options; return { data: { session: null } }; } } };
+  assert.equal(await registerStore(client, form, 'https://e-beez.hivecomp.my.id'), 'confirm-email');
+  assert.equal(options.emailRedirectTo, 'https://e-beez.hivecomp.my.id/konfirmasi?jenis=toko');
+});
