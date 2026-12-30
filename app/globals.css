@@ -195,6 +195,7 @@ textarea { resize: vertical; }
   font-size: 0.92rem;
   margin-bottom: 16px;
 }
+.alert-success { background: var(--ok-bg); color: var(--ok-ink); border: 1px solid #b9ddc5; }
 .alert-error { background: #fcebea; color: var(--danger); border: 1px solid #f3c7c4; }
 .alert-warn { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid #ebd79a; }
 
