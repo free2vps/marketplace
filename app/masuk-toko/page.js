@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { loginDestination } from '../../lib/loginRedirect';
+import { authErrorMessage } from '../../lib/authFlow';
 import SiteHeader from '../components/SiteHeader';
 
 export default function MasukTokoPage() {
@@ -23,15 +24,15 @@ export default function MasukTokoPage() {
     });
 
     if (loginError) {
-      setError(loginError.message);
+      setError(authErrorMessage(loginError));
       setLoading(false);
       return;
     }
 
     try {
       const tujuan = new URLSearchParams(window.location.search).get('tujuan');
-      const destination = await loginDestination(supabase);
-      router.push(destination === '/admin' ? destination : tujuan === 'toko' ? '/daftar-toko' : tujuan === 'pembeli' ? '/' : destination);
+      const destination = await loginDestination(supabase, tujuan);
+      router.push(destination);
     } catch {
       setError('Berhasil masuk, tetapi peran akun tidak dapat diperiksa. Coba buka panel admin atau dashboard toko secara langsung.');
     } finally {
@@ -63,6 +64,7 @@ export default function MasukTokoPage() {
                   id="email"
                   required
                   type="email"
+                  autoComplete="email"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                 />
@@ -73,6 +75,7 @@ export default function MasukTokoPage() {
                   id="password"
                   required
                   type="password"
+                  autoComplete="current-password"
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
                 />
@@ -88,6 +91,7 @@ export default function MasukTokoPage() {
             <p className="muted" style={{ marginTop: 20 }}>
               Sudah masuk? <a href="/admin">Panel admin</a> · <a href="/dashboard-toko">Dashboard toko</a>
             </p>
+            <p className="muted"><a href="/kirim-ulang">Kirim ulang email konfirmasi</a></p>
             <p className="muted">
               Belum punya akun? <a href="/daftar">Daftar pembeli</a> · <a href="/daftar-toko">Daftarkan toko</a>
             </p>

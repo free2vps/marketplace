@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { registerStore } from '../../lib/storeRegistration';
+import { registerAccount, resendConfirmation, authErrorMessage } from '../../lib/authFlow';
 import SiteHeader from '../components/SiteHeader';
 
 export default function DaftarTokoPage() {
@@ -14,6 +15,7 @@ export default function DaftarTokoPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
+  const [awaitingEmail, setAwaitingEmail] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -39,18 +41,32 @@ export default function DaftarTokoPage() {
     setError(null);
     setNotice(null);
     try {
-      const result = await registerStore(supabase, form, window.location.origin);
+      const result = session
+        ? await registerStore(supabase, form, window.location.origin)
+        : await registerAccount(supabase, form, window.location.origin, 'toko');
       if (result === 'confirm-email') {
         setForm((prev) => ({ ...prev, password: '' }));
-        setNotice('Jika email ini dapat didaftarkan, periksa kotak masuk atau spam untuk tautan konfirmasi. Setelah dikonfirmasi, lengkapi kembali data toko. Jika diminta masuk, gunakan akun yang baru didaftarkan. Data toko belum disimpan.');
+        setAwaitingEmail(true);
+        setNotice('Jika alamat dapat didaftarkan, periksa kotak masuk atau spam. Setelah konfirmasi, masuk untuk mengisi profil toko.');
+      } else if (result === 'signed-in') {
+        setNotice('Akun siap. Sekarang lengkapi profil toko.');
       } else {
         router.push('/dashboard-toko');
       }
     } catch (err) {
-      setError(err.message || 'Pendaftaran gagal. Coba lagi.');
+      setError(session ? (err.message || 'Profil belum dapat disimpan.') : authErrorMessage(err));
     } finally {
       setLoading(false);
     }
+  }
+
+  async function resend() {
+    setLoading(true); setError(null); setNotice(null);
+    try {
+      await resendConfirmation(supabase, form.email, window.location.origin, 'toko');
+      setNotice('Jika alamat dapat dikonfirmasi, tautan baru akan dikirim. Periksa juga folder spam.');
+    } catch (err) { setError(authErrorMessage(err)); }
+    finally { setLoading(false); }
   }
 
   async function signOut() {
@@ -71,9 +87,10 @@ export default function DaftarTokoPage() {
         <main className="auth-main">
           <div className="auth-card">
             <h1>Daftar toko</h1>
-            <p className="muted">{session ? 'Lengkapi data toko untuk akun yang sedang masuk.' : 'Buat akun dan isi data toko. Jika konfirmasi email diperlukan, lengkapi kembali data toko setelah konfirmasi.'}</p>
+            <p className="muted">{session ? 'Langkah 2 dari 2: lengkapi profil toko untuk akun yang sedang masuk.' : 'Langkah 1 dari 2: buat akun dan konfirmasi email. Setelah itu, isi profil toko.'}</p>
             {session && <p className="muted small">Masuk sebagai {session.user?.email || 'akun saat ini'}. <button type="button" className="btn btn-ghost btn-sm" onClick={signOut}>Keluar / ganti akun</button></p>}
             <form onSubmit={handleSubmit}>
+              {session && <>
               <div className="field">
                 <label htmlFor="name">Nama toko</label>
                 <input id="name" required maxLength={150} value={form.name} onChange={(e) => update('name', e.target.value)} />
@@ -98,6 +115,7 @@ export default function DaftarTokoPage() {
                 <label htmlFor="district">Kecamatan</label>
                 <input id="district" required maxLength={100} value={form.district} onChange={(e) => update('district', e.target.value)} />
               </div>
+              </>}
               {!session && <>
                 <div className="field">
                   <label htmlFor="email">Email</label>
@@ -112,9 +130,10 @@ export default function DaftarTokoPage() {
               {error && <div className="alert alert-error" role="alert">{error}</div>}
               {notice && <div className="alert alert-warn" role="status">{notice} <a href="/masuk-toko">Masuk</a></div>}
               <button className="btn btn-navy btn-block" type="submit" disabled={loading || checkingSession}>
-                {loading ? 'Memproses...' : 'Simpan profil toko'}
+                {loading ? 'Memproses...' : session ? 'Simpan profil toko' : 'Buat akun toko'}
               </button>
             </form>
+            {awaitingEmail && !session && <button type="button" className="btn btn-outline" onClick={resend} disabled={loading}>Kirim ulang email konfirmasi</button>}
             <p className="muted" style={{ marginTop: 20 }}>Sudah punya akun? <a href="/masuk-toko">Masuk</a></p>
           </div>
         </main>
