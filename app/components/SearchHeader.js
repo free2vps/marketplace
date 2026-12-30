@@ -28,6 +28,7 @@ export default function SearchHeader({ q = '' }) {
           <Link className="nav-link hide-sm" href="/masuk-toko">
             Masuk
           </Link>
+          <Link className="nav-link hide-sm" href="/daftar">Daftar pembeli</Link>
           <Link className="btn btn-gold btn-sm hide-sm" href="/daftar-toko">
             Daftarkan toko
           </Link>

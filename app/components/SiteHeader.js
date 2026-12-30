@@ -11,6 +11,7 @@ export default function SiteHeader({ children }) {
               <a className="nav-link" href="/masuk-toko">
                 Masuk
               </a>
+              <a className="nav-link" href="/daftar">Daftar pembeli</a>
               <a className="btn btn-gold btn-sm" href="/daftar-toko">
                 Daftarkan toko
               </a>
